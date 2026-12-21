@@ -12,6 +12,7 @@ Two datasets are produced under data/:
    Months within the refresh window are rewritten every run because registries publish
    counts with a delay of several days; older months are only written when missing.
    History depth per registry: PyPI ~180 days, npm 365 days, crates.io 90 days, CRAN full.
+   PyPI totals from before that window were backfilled once with backfill_pypi_history.py.
 
 2. client_snapshots/date=YYYY-MM-DD/client_snapshots.parquet
    Running totals that registries expose without history, captured once per run:

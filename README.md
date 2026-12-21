@@ -16,6 +16,10 @@ deploy workflow rebuilds the site and publishes it to GitHub Pages.
 | `scripts/fetch_extension_details.py` | Reads each community extension's `description.yml` from `duckdb/community-extensions` and its GitHub star count. Needs `GITHUB_TOKEN`. |
 | `scripts/fetch_client_stats.py` | Download statistics for DuckDB's own client libraries. Daily history from PyPI, npm, CRAN and crates.io (backfilled as far as each registry allows: PyPI ~180 days, npm 365 days, crates.io 90 days, CRAN everything) and nightly snapshots of running totals from NuGet, conda-forge, Homebrew, Docker Hub and GitHub (stars and per-asset release downloads). |
 
+`scripts/backfill_pypi_history.py` is not part of the nightly run. It was run once to fill in the PyPI daily totals from
+before pypistats' 180-day window (May 2019 to April 2026) from [ClickPy](https://clickpy.clickhouse.com), leaving out
+mirror installers as pypistats does. It never replaces a day that already has a total, so it is safe to run again.
+
 ## Data layout
 
 All data is stored as Parquet under `data/`, hive-partitioned so DuckDB can prune
@@ -56,7 +60,7 @@ keeps the core (`Regular`) row in that case.
 | `pages/compare.md` | Compare up to three extensions (weekly, indexed, cumulative). Accepts `?a=&b=&c=` query parameters |
 | `pages/extension/[extension].md` | One page per extension: downloads, rank, stars, metadata and description |
 | `pages/extension/index.md` | Directory of all extension pages |
-| `pages/clients.md` | Downloads of DuckDB itself across registries: weekly trends, PyPI OS and Python version shares, npm packages, crate versions, running totals and GitHub release downloads by platform |
+| `pages/clients.md` | Downloads of DuckDB itself across registries: totals over 7, 30 and 365 days, a table per channel, weekly trends with release markers, the weekday pattern, PyPI Python versions, npm packages, crate versions, the registries that only publish running totals, and GitHub stars and release downloads |
 
 The Evidence sources in `sources/downloads/` expose `downloads`, `extension_details`,
 `extension_stats` (one row per extension with totals and growth), `star_history`,
